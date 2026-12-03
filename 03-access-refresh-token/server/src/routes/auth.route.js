@@ -5,49 +5,65 @@ import { generateTokens ,verifyAccessToken, verifyRefreshToken} from "../utils/a
 
 const router = Router();
 
+const refreshCookieOptions = {
+  httpOnly: true,
+  sameSite: "lax",
+  path: "/",
+  maxAge: 7 * 24 * 60 * 60 * 1000,
+};
+
 router.post("/register", async (req, res) => {
-  const { name, email, password } = req.body;
+  try {
+    const { name, email, password } = req.body;
 
-  const isUserExists = await userModel.findOne({ email });
+    if (!name || !email || !password) {
+      return res.status(400).json({
+        message: "Name, email and password are required",
+      });
+    }
 
-  if (isUserExists) {
-    return res.status(400).json({
-      Message: "User already exists",
+    const isUserExists = await userModel.findOne({ email });
 
-      errors: [
-        {
-          path: "email",
-          message: "User Already exists",
+    if (isUserExists) {
+      return res.status(400).json({
+        message: "User already exists",
+        errors: [
+          {
+            path: "email",
+            message: "User Already exists",
+          },
+        ],
+      });
+    }
+
+    const user = await userModel.create({
+      name,
+      email,
+      passwordHash: await bcrypt.hash(password, 12),
+    });
+
+    const { accessToken, refreshToken } = generateTokens({ userId: user._id });
+
+    user.refreshToken = refreshToken;
+    await user.save();
+
+    res.cookie("refreshToken", refreshToken, refreshCookieOptions);
+
+    res.status(201).json({
+      message: "User register Successfully",
+      data: {
+        user: {
+          name: user.name,
+          email: user.email,
         },
-      ],
+      },
+      accessToken,
+    });
+  } catch (error) {
+    return res.status(400).json({
+      message: error.message || "Registration failed",
     });
   }
-  const user = await userModel.create({
-    name,
-    email,
-    passwordHash: await bcrypt.hash(password, 12),
-  });
-
-  const { accessToken, refreshToken } = generateTokens({ userId: user._id });
-
-user.refreshToken = refreshToken
-await user.save()
-
-  res.cookie("refreshToken", refreshToken, {
-    httpOnly: true,
-  });
-
-  res.status(201).json({
-    message:"User register Successfully",
-    data:{
-      user:{
-        name:user.name,
-        email:user.email
-      }
-    },
-    accessToken
-
-  })
 });
 
 
@@ -100,7 +116,7 @@ router.post("/refresh",async(req,res)=>{
   }
 const {accessToken,refreshToken:newRefreshToken} = generateTokens({userId :user._id})
 
-res.cookie("refreshToken",newRefreshToken,{httpOnly:true})
+res.cookie("refreshToken", newRefreshToken, refreshCookieOptions)
 
 user.refreshToken = newRefreshToken
 await user.save()

@@ -5,12 +5,14 @@ export default function useAPi(){
     const authContext = useAuthContext()
 
     const api = axios.create({
-        baseURL:"http://localhost:5173/api",
+        baseURL:"/api",
         withCredentials:true
     })
 
     api.interceptors.request.use(config =>{
-        config.headers.Authorization = `Bearer ${authContext.accessToken}`
+        if (authContext.accessToken) {
+            config.headers.Authorization = `Bearer ${authContext.accessToken}`
+        }
 
         return config
     })

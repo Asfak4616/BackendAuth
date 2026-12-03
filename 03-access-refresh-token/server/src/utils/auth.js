@@ -17,7 +17,7 @@ export function verifyAccessToken(token){
  return decode
 }
 
-export function verifyRefreshToken(Token){
+export function verifyRefreshToken(token){
  const decoded = jwt.verify(token,config.REFRESH_TOKEN_SECRET)
  return decoded
 }
