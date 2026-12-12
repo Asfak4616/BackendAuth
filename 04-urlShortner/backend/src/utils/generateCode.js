@@ -4,7 +4,7 @@ import crypto from "crypto"
 
 
 const generateCode =()=>{
-   const mainString ="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ123456789"
+   const mainString ="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 
    let shortCode = ""
    for(let i = 0;i<6;i++){
