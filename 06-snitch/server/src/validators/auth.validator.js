@@ -27,6 +27,5 @@ export const registerValidator =[
       })
     }
     next()
-
   }
 ]
